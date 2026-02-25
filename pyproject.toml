@@ -1,0 +1,20 @@
+[project]
+name = "faers-hospitalization-prediction"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "imbalanced-learn==0.14.0",
+    "joblib==1.4.2",
+    "matplotlib==3.8.3",
+    "numpy==1.26.4",
+    "pandas==2.1.4",
+    "plotly==6.3.0",
+    "requests==2.31.0",
+    "scikit-learn==1.6.1",
+    "seaborn==0.13.2",
+    "shap==0.49.1",
+    "streamlit==1.53.1",
+    "xgboost==3.0.4",
+]

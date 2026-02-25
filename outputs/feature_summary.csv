@@ -1,0 +1,11 @@
+metric,value
+Total raw records,20800.0
+Total records after cleaning,20800.0
+Number of features,44.0
+Hospitalization rate,0.34971153846153846
+Mean patient age,55.80846074932784
+Female ratio,0.0
+Mean drugs per report,9.344134615384615
+Mean reactions per report,4.494663461538462
+Polypharmacy rate,0.6742307692307692
+HCP reporter rate,0.5261057692307692
