@@ -201,7 +201,7 @@ def page_predict():
     st.markdown("---")
 
     if st.button("🔮 Predict Hospitalization Risk", type="primary",
-                 use_container_width=True):
+                 width='stretch'):
 
         input_features = {
             "patient_age_imputed": age,
@@ -317,7 +317,7 @@ def page_predict():
                 },
             ))
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with col_details:
             st.markdown("### Input Summary")
@@ -361,7 +361,7 @@ def page_predict():
                 height=400,
                 yaxis=dict(autorange="reversed"),
             )
-            st.plotly_chart(fig_shap, use_container_width=True)
+            st.plotly_chart(fig_shap, width='stretch')
 
             st.caption(
                 "Red bars push the prediction toward hospitalization. "
@@ -395,7 +395,7 @@ def page_performance():
         color="#D9F2EE",
     )
 
-    st.dataframe(styled, use_container_width=True, hide_index=True)
+    st.dataframe(styled, width='stretch', hide_index=True)
 
     st.markdown("---")
 

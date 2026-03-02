@@ -1,40 +1,4 @@
 import logging
-"""
-==============================================================================
-01_data_collection.py — FAERS Individual Report Collection for ML
-==============================================================================
-
-This script collects individual adverse event reports from the openFDA API
-to build a dataset for predicting hospitalization outcomes.
-
-Strategy:
-    Unlike Project 1 (which used aggregated counts), this project requires
-    individual report-level data with structured fields for feature engineering.
-
-    We query reports from multiple therapeutic categories to ensure diversity:
-    - Antidepressants (SSRIs, SNRIs)
-    - Antihypertensives (ACE inhibitors, ARBs)
-    - Analgesics (NSAIDs, opioids)
-    - Antibiotics (fluoroquinolones, penicillins)
-
-    The openFDA API returns max 1000 results per request, so we paginate
-    using the 'skip' parameter to collect a target of ~5000 reports per
-    drug class (~20,000+ total).
-
-Extracted Fields (per report):
-    - Patient demographics: sex, age, weight
-    - Drug information: characterization, route, indication
-    - Seriousness flags: hospitalization (TARGET), death, life-threatening
-    - Reaction details: number of reactions, reaction terms
-    - Report metadata: reporter qualification, country
-
-Output:
-    - data/faers_reports_raw.csv
-
-Author: Sebastian Lijewski, PhD
-==============================================================================
-"""
-
 import os
 import time
 import json
@@ -78,21 +42,7 @@ DATA_DIR = os.path.join(SCRIPT_DIR, "data")
 
 
 def query_openfda(params: dict, max_retries: int = 3) -> dict:
-    """
-    Execute a query with retry logic and exponential backoff.
 
-    Parameters
-    ----------
-    params : dict
-        API query parameters.
-    max_retries : int
-        Maximum retry attempts.
-
-    Returns
-    -------
-    dict
-        Parsed JSON response.
-    """
     for attempt in range(max_retries):
         try:
             response = requests.get(BASE_URL, params=params, timeout=30)
@@ -121,27 +71,7 @@ def query_openfda(params: dict, max_retries: int = 3) -> dict:
 
 def extract_report_features(report: dict, drug_class: str,
                             query_drug: str) -> dict:
-    """
-    Extract structured features from a single FAERS report JSON.
-
-    This function flattens the nested JSON structure into a flat dictionary
-    suitable for tabular analysis. It handles missing fields gracefully,
-    as FAERS data quality varies significantly.
-
-    Parameters
-    ----------
-    report : dict
-        Single report from the openFDA API results.
-    drug_class : str
-        Therapeutic category (e.g., 'Antidepressants').
-    query_drug : str
-        The generic drug name used in the query.
-
-    Returns
-    -------
-    dict
-        Flat dictionary of extracted features.
-    """
+ 
     patient = report.get("patient", {})
 
     age = patient.get("patientonsetage")
@@ -226,13 +156,7 @@ def extract_report_features(report: dict, drug_class: str,
 
 
 def collect_reports():
-    """
-    Main pipeline: iterate through drug classes and collect individual reports.
-
-    For each drug, we paginate through the API results collecting up to
-    REPORTS_PER_DRUG reports. We intentionally sample from diverse therapeutic
-    categories to create a heterogeneous dataset suitable for ML.
-    """
+    
     os.makedirs(DATA_DIR, exist_ok=True)
 
     all_records = []

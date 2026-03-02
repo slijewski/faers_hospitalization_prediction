@@ -1,9 +1,4 @@
 import logging
-"""
-ML model training for FDA FAERS hospitalization prediction.
-Trains Logistic Regression, RF, and XGBoost with SMOTE.
-"""
-
 import os
 import json
 import warnings
@@ -46,12 +41,7 @@ sns.set_context("talk", font_scale=0.85)
 
 
 def get_models() -> dict:
-    """
-    Define the model zoo.
-
-    Each model is configured to handle class imbalance either through
-    built-in class_weight or via SMOTE preprocessing.
-    """
+    
     return {
         "Logistic Regression": LogisticRegression(
             class_weight="balanced",
@@ -82,13 +72,21 @@ def get_models() -> dict:
 
 
 def prepare_data(df: pd.DataFrame):
-    """
-    Prepare train/test splits with optional SMOTE oversampling.
+    
+    X = df.drop(columns=[TARGET])
+    y = df[TARGET].astype(int)
+    feature_names = X.columns.tolist()
 
-    Returns
-    -------
-    tuple of (X_train, X_test, y_train, y_test, feature_names, scaler)
-    """
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y,
+        test_size=TEST_SIZE,
+        stratify=y,
+        random_state=RANDOM_STATE,
+    )
+
+    logging.info(f"  Train set: {len(X_train):,} ({y_train.mean():.1%} positive)")
+    logging.info(f"  Test set:  {len(X_test):,} ({y_test.mean():.1%} positive)")
+    
     X = df.drop(columns=[TARGET])
     y = df[TARGET].astype(int)
     feature_names = X.columns.tolist()
@@ -133,13 +131,7 @@ def prepare_data(df: pd.DataFrame):
 
 
 def train_and_evaluate(X_train, X_test, y_train, y_test, feature_names):
-    """
-    Train all models and collect evaluation metrics.
 
-    Returns
-    -------
-    dict : model_name → {model, metrics, y_pred, y_proba}
-    """
     models = get_models()
 
     n_neg = (y_train == 0).sum()
@@ -193,7 +185,7 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, feature_names):
 
 
 def plot_roc_curves(results: dict, y_test):
-    """Plot ROC curves for all models on one chart."""
+    
     fig, ax = plt.subplots(figsize=(8, 8))
     colors = ["#E63946", "#457B9D", "#2A9D8F"]
 
@@ -220,7 +212,7 @@ def plot_roc_curves(results: dict, y_test):
 
 
 def plot_precision_recall(results: dict, y_test):
-    """Plot Precision–Recall curves (important for imbalanced datasets)."""
+    
     fig, ax = plt.subplots(figsize=(8, 8))
     colors = ["#E63946", "#457B9D", "#2A9D8F"]
 
@@ -248,7 +240,7 @@ def plot_precision_recall(results: dict, y_test):
 
 
 def plot_confusion_matrix(y_test, y_pred, model_name: str):
-    """Plot confusion matrix for the best model."""
+  
     cm = confusion_matrix(y_test, y_pred)
     fig, ax = plt.subplots(figsize=(7, 6))
 
@@ -273,7 +265,7 @@ def plot_confusion_matrix(y_test, y_pred, model_name: str):
 
 
 def plot_feature_importance(model, feature_names: list, top_n: int = 20):
-    """Plot feature importance from the XGBoost model."""
+    
     importances = model.feature_importances_
     indices = np.argsort(importances)[-top_n:]
 
@@ -299,13 +291,7 @@ def plot_feature_importance(model, feature_names: list, top_n: int = 20):
 
 
 def plot_shap(model, X_test, feature_names: list, max_display: int = 20):
-    """
-    Generate SHAP summary plot for the best model.
 
-    SHAP (SHapley Additive exPlanations) provides theoretically-grounded
-    feature attributions. Each dot represents one prediction, showing how
-    each feature pushes the prediction higher (right) or lower (left).
-    """
     logging.info("\n  Computing SHAP values (this may take a moment)...")
 
     sample_size = min(1000, len(X_test))
@@ -334,12 +320,7 @@ def plot_shap(model, X_test, feature_names: list, max_display: int = 20):
 
 
 def save_best_model(results: dict, scaler, feature_names: list):
-    """
-    Save the best performing model, scaler, and feature metadata.
 
-    We select the best model based on AUC-ROC, as it is the most
-    appropriate metric for imbalanced classification.
-    """
     os.makedirs(MODEL_DIR, exist_ok=True)
 
     best_name = max(results.keys(),

@@ -1,33 +1,4 @@
 import logging
-"""
-==============================================================================
-02_feature_engineering.py — ML Feature Pipeline for Hospitalization Prediction
-==============================================================================
-
-This script transforms the raw FAERS report data into a clean, ML-ready
-feature matrix. It handles the unique challenges of pharmacovigilance data:
-    - High missingness (FAERS data quality is highly variable)
-    - Mixed data types (categorical + numeric)
-    - Class imbalance (hospitalization is a subset of serious events)
-    - Domain-specific feature engineering (polypharmacy, age groups)
-
-Feature Categories:
-    1. DEMOGRAPHIC — patient age (grouped), sex, weight
-    2. DRUG — number of drugs, suspect/concomitant ratio, route, class
-    3. REACTION — number of reactions, severity indicators
-    4. REPORT — reporter type (HCP vs. consumer), country
-
-Target Variable:
-    seriousness_hospitalization (binary: 1 = hospitalized, 0 = not)
-
-Output:
-    - data/faers_features.csv        — full ML-ready feature matrix
-    - data/feature_summary.csv       — feature statistics summary
-
-Author: Sebastian Lijewski, PhD
-==============================================================================
-"""
-
 import os
 import pandas as pd
 import numpy as np
@@ -74,15 +45,7 @@ REPORTER_MAP = {
 
 
 def clean_demographics(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Clean and engineer demographic features.
-
-    Handles:
-    - Invalid ages (negative, >120)
-    - Missing sex encoding (0 → NaN)
-    - Weight outliers (< 2 kg or > 300 kg)
-    - Age grouping (clinical convention)
-    """
+    
     df["patient_age"] = df["patient_age"].apply(
         lambda x: x if pd.notna(x) and 0 <= x <= 120 else np.nan
     )
@@ -114,14 +77,7 @@ def clean_demographics(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def engineer_drug_features(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Engineer drug-related features.
-
-    Key features:
-    - Polypharmacy indicators (n_drugs_total, suspect ratio)
-    - Route of administration (categorical)
-    - Drug class (from collection metadata)
-    """
+    
     df["is_polypharmacy"] = (df["n_drugs_total"] >= 5).astype(int)
 
     df["suspect_drug_ratio"] = np.where(
@@ -137,14 +93,7 @@ def engineer_drug_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def engineer_reaction_features(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Engineer reaction-related features.
-
-    Features:
-    - Number of reactions (severity proxy)
-    - Whether any reaction had a fatal outcome
-    - Multi-reaction indicator
-    """
+    
     df["is_multi_reaction"] = (df["n_reactions"] > 1).astype(int)
 
     df["reaction_count_bucket"] = pd.cut(
@@ -158,12 +107,7 @@ def engineer_reaction_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def engineer_metadata_features(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Engineer features from report metadata.
-
-    Reporter qualification is important: physician reports are more likely
-    to be for serious events, while consumer reports may lack clinical detail.
-    """
+    
     df["reporter_type"] = (
         df["reporter_qualification"].astype(str).map(REPORTER_MAP)
     )
@@ -177,14 +121,7 @@ def engineer_metadata_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def create_final_feature_matrix(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Select and encode final features for ML.
-
-    Performs:
-    - One-hot encoding of categorical features
-    - Feature selection (drop leaky/redundant columns)
-    - Final column ordering
-    """
+    
 
     numeric_features = [
         "patient_age_imputed",
@@ -229,9 +166,7 @@ def create_final_feature_matrix(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def generate_feature_report(df_raw: pd.DataFrame, df_final: pd.DataFrame):
-    """
-    Generate and save a summary of the feature engineering process.
-    """
+   
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     summary = {
@@ -315,7 +250,7 @@ def generate_feature_report(df_raw: pd.DataFrame, df_final: pd.DataFrame):
 
 
 def main():
-    """Execute the feature engineering pipeline."""
+   
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     logging.info("=" * 60)
