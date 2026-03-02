@@ -1,3 +1,4 @@
+import logging
 """
 FAERS Hospitalization Risk Prediction Dashboard.
 """
@@ -11,7 +12,9 @@ import plotly.graph_objects as go
 import plotly.express as px
 import joblib
 
-# Page config
+logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+
+
 
 st.set_page_config(
     page_title="Hospitalization Risk Predictor — FAERS",
@@ -20,7 +23,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Paths
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(SCRIPT_DIR, "models")
@@ -55,9 +57,6 @@ def load_metrics():
     return None
 
 
-# =============================================================================
-# SIDEBAR
-# =============================================================================
 
 def render_sidebar():
     st.sidebar.title("🏥 FAERS Risk Predictor")
@@ -84,9 +83,6 @@ def render_sidebar():
     return page
 
 
-# =============================================================================
-# PAGE: OVERVIEW
-# =============================================================================
 
 def page_overview():
     st.title("🏥 Adverse Event Hospitalization Risk Predictor")
@@ -115,19 +111,16 @@ def page_overview():
     with col_left:
         st.markdown(
             """
-            ## Research Question
 
             > **Can we predict which FDA adverse event reports will result
             > in hospitalization based on patient demographics, drug
             > characteristics, and report metadata?**
 
-            ## Approach
 
             This project trains ML models on real FDA FAERS data to predict
             hospitalization outcomes. The key challenge is **class imbalance**
             — most adverse events don't result in hospitalization.
 
-            ### Pipeline:
             1. **Data Collection** — ~20,000 individual reports from openFDA
                across 4 drug classes (26 drugs)
             2. **Feature Engineering** — 20+ features capturing patient
@@ -141,7 +134,6 @@ def page_overview():
     with col_right:
         st.markdown(
             """
-            ## Feature Categories
 
             | Category | Features |
             |---|---|
@@ -150,7 +142,6 @@ def page_overview():
             | **Reactions** | N reactions, fatal outcome |
             | **Report** | Reporter type, HCP flag |
 
-            ## Drug Classes
 
             - 💊 Antidepressants (8 drugs)
             - 💉 Antihypertensives (6 drugs)
@@ -160,9 +151,6 @@ def page_overview():
         )
 
 
-# =============================================================================
-# PAGE: PREDICT
-# =============================================================================
 
 def page_predict():
     st.title("🔮 Individual Risk Prediction")
@@ -178,7 +166,6 @@ def page_predict():
     st.markdown("Enter patient and drug parameters to predict hospitalization risk.")
     st.markdown("---")
 
-    # --- Input Form ---
     col1, col2, col3 = st.columns(3)
 
     with col1:
@@ -213,11 +200,9 @@ def page_predict():
 
     st.markdown("---")
 
-    # --- Build feature vector ---
     if st.button("🔮 Predict Hospitalization Risk", type="primary",
                  use_container_width=True):
 
-        # Construct feature dictionary matching training features
         input_features = {
             "patient_age_imputed": age,
             "patient_weight_imputed": weight,
@@ -235,15 +220,12 @@ def page_predict():
             ] else 0,
         }
 
-        # Create DataFrame with all feature names (initialized to 0)
         input_df = pd.DataFrame([{feat: 0 for feat in feature_names}])
 
-        # Fill in the known numeric features
         for key, value in input_features.items():
             if key in input_df.columns:
                 input_df[key] = value
 
-        # Set one-hot encoded values
         sex_col = f"patient_sex_cat_{sex.lower()}"
         if sex_col in input_df.columns:
             input_df[sex_col] = 1
@@ -260,7 +242,6 @@ def page_predict():
         if reporter_col in input_df.columns:
             input_df[reporter_col] = 1
 
-        # Age group
         if age < 2:
             ag = "neonate"
         elif age < 12:
@@ -279,7 +260,6 @@ def page_predict():
         if ag_col in input_df.columns:
             input_df[ag_col] = 1
 
-        # Reaction bucket
         if n_reactions <= 1:
             rb = "1"
         elif n_reactions <= 3:
@@ -294,20 +274,16 @@ def page_predict():
         if rb_col in input_df.columns:
             input_df[rb_col] = 1
 
-        # Scale features
         input_scaled = scaler.transform(input_df)
 
-        # Predict
         probability = model.predict_proba(input_scaled)[0][1]
 
-        # --- Display results ---
         st.markdown("---")
         st.markdown("## Prediction Result")
 
         col_gauge, col_details = st.columns([2, 1])
 
         with col_gauge:
-            # Risk gauge
             risk_color = (
                 "#2A9D8F" if probability < 0.3 else
                 "#E9C46A" if probability < 0.6 else
@@ -355,7 +331,6 @@ def page_predict():
             st.markdown(f"- **Reactions:** {n_reactions}")
             st.markdown(f"- **Reporter:** {reporter}")
 
-        # SHAP explanation
         try:
             import shap
             st.markdown("---")
@@ -364,7 +339,6 @@ def page_predict():
             explainer = shap.TreeExplainer(model)
             shap_values = explainer.shap_values(input_scaled)
 
-            # Get top contributing features
             shap_df = pd.DataFrame({
                 "Feature": feature_names,
                 "SHAP Value": shap_values[0],
@@ -397,9 +371,6 @@ def page_predict():
             st.info(f"SHAP explanation unavailable: {e}")
 
 
-# =============================================================================
-# PAGE: MODEL PERFORMANCE
-# =============================================================================
 
 def page_performance():
     st.title("📊 Model Performance Comparison")
@@ -410,7 +381,6 @@ def page_performance():
         st.error("⚠️ No metrics found. Run 03_model_training.py first.")
         return
 
-    # --- Metrics table ---
     st.markdown("### Model Comparison")
 
     styled = metrics.style.format({
@@ -429,7 +399,6 @@ def page_performance():
 
     st.markdown("---")
 
-    # --- Display saved plots ---
     col1, col2 = st.columns(2)
 
     roc_path = os.path.join(OUTPUT_DIR, "01_roc_curves.png")
@@ -465,9 +434,6 @@ def page_performance():
         st.image(shap_path)
 
 
-# =============================================================================
-# MAIN
-# =============================================================================
 
 def main():
     page = render_sidebar()

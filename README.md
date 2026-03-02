@@ -99,21 +99,45 @@ The Streamlit application offers three views:
 
 ### Usage
 
+### Usage
+
 Run the pipeline in order:
 
-```bash
-# Step 1: Collect data from openFDA API (~10-15 minutes)
-python 01_data_collection.py
+1. **Collect data** from openFDA API (~10-15 minutes):
+   ```bash
+   # Using uv (recommended)
+   uv run 01_data_collection.py
 
-# Step 2: Engineer ML features
-python 02_feature_engineering.py
+   # Or using python directly
+   python 01_data_collection.py
+   ```
 
-# Step 3: Train and evaluate models
-python 03_model_training.py
+2. **Engineer ML features**:
+   ```bash
+   # Using uv (recommended)
+   uv run 02_feature_engineering.py
 
-# Step 4: Launch prediction dashboard
-streamlit run app.py
-```
+   # Or using python directly
+   python 02_feature_engineering.py
+   ```
+
+3. **Train and evaluate models**:
+   ```bash
+   # Using uv (recommended)
+   uv run 03_model_training.py
+
+   # Or using python directly
+   python 03_model_training.py
+   ```
+
+4. **Launch prediction dashboard**:
+   ```bash
+   # Using uv (recommended)
+   uv run streamlit run app.py
+
+   # Or using streamlit directly
+   streamlit run app.py
+   ```
 
 ## 📁 Repository Structure
 
