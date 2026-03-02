@@ -1,8 +1,3 @@
-import logging
-"""
-FAERS Hospitalization Risk Prediction Dashboard.
-"""
-
 import os
 import json
 import streamlit as st
@@ -12,17 +7,12 @@ import plotly.graph_objects as go
 import plotly.express as px
 import joblib
 
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
-
-
-
 st.set_page_config(
     page_title="Hospitalization Risk Predictor — FAERS",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(SCRIPT_DIR, "models")
